@@ -248,19 +248,19 @@
     }
 
     .field label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
     }
 
     .field input,
     .field textarea,
     select {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border-strong);
+      padding: 12px 14px;
+      border: 1.5px solid #94a3b8;
       border-radius: var(--radius-sm);
-      font-size: 14px;
+      font-size: 16px;
       font-family: inherit;
       color: var(--text);
       background: #fff;
@@ -272,12 +272,12 @@
     select:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
     }
 
     .field textarea {
       resize: vertical;
-      min-height: 56px;
+      min-height: 70px;
     }
 
     /* Searchable Locked Combobox (235 Pahlawan Nasional) */
@@ -369,109 +369,188 @@
       font-weight: 600;
     }
 
-    /* Upload Dropzone */
-    .upload-dropzone {
-      border: 2px dashed var(--border-strong);
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      padding: 18px 14px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-      margin-bottom: 12px;
+    /* Senior-Friendly Big Upload Buttons */
+    .upload-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .upload-dropzone:hover,
-    .upload-dropzone.drag-over {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .upload-dropzone.disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-
-    .upload-dropzone-title {
-      font-size: 14px;
+    .upload-big-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 76px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 3px;
+      font-family: inherit;
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-align: center;
+      line-height: 1.25;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
     }
 
-    .upload-dropzone-sub {
-      font-size: 12px;
-      color: var(--text-muted);
+    .upload-big-btn:active { transform: translateY(1px); }
+    .upload-big-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .upload-big-btn .btn-emoji {
+      font-size: 24px;
+      line-height: 1;
     }
 
-    /* Photo Toolbar */
+    .upload-big-btn.camera {
+      background: #15803d;
+      color: #fff;
+    }
+    .upload-big-btn.camera:hover:not(:disabled) { background: #166534; }
+
+    .upload-big-btn.gallery {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .upload-big-btn.gallery:hover:not(:disabled) { background: #1e40af; }
+
+    .photo-status-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.45;
+      border: 1.5px solid;
+    }
+
+    .photo-status-box.warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .photo-status-box.ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
     .photo-toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .select-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .select-inline select {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 12.5px;
-    }
-
-    /* Photo Cards Grid */
+    /* Photo Cards Grid (1 col on mobile, 2 cols on desktop) */
     .photo-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 14px;
     }
 
     .photo-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: #fff;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    .photo-card-top {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      background: #fff;
+    .photo-card-badge {
+      padding: 7px 12px;
+      background: #f1f5f9;
       border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
     }
 
-    .photo-label-input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid transparent;
-      background: transparent;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      padding: 2px 4px;
-      border-radius: 4px;
+    .photo-caption-box {
+      padding: 10px 10px 8px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .photo-caption-box label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .photo-caption-input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 15px;
       font-family: inherit;
+      color: var(--text);
+      background: #fff;
     }
 
-    .photo-label-input:hover,
-    .photo-label-input:focus {
-      border-color: var(--border-strong);
-      background: var(--surface-subtle);
+    .photo-caption-input:focus {
       outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+    }
+
+    .photo-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 10px 10px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+
+    .photo-action-btn {
+      min-height: 40px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: #1e293b;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 6px 8px;
+    }
+
+    .photo-action-btn:hover { background: #f1f5f9; }
+    .photo-action-btn.delete {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .photo-action-btn.delete:hover { background: #fee2e2; }
+
+    .submit-cta-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-submit-big {
+      width: 100%;
+      min-height: 58px;
+      font-size: 17.5px;
+      font-weight: 800;
+      border-radius: 12px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.25);
+    }
+
+    .mobile-preview-toggle {
+      display: none;
     }
 
     .photo-thumb {
@@ -928,12 +1007,15 @@
         grid-template-columns: 1fr;
         padding: 14px;
       }
-      .mobile-actions { display: block; }
+      .mobile-preview-toggle { display: inline-flex; width: 100%; min-height: 48px; font-size: 15px; }
+      .preview-panel.mobile-collapsed .preview-pages,
+      .preview-panel.mobile-collapsed .preview-header { display: none; }
       .topbar-actions .btn-secondary { display: none; }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
       .photo-list { grid-template-columns: 1fr; }
+      .upload-buttons { grid-template-columns: 1fr; }
       .brand p { display: none; }
     }
 
@@ -1074,30 +1156,32 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>2. Dokumentasi Foto (2–12 Foto)</h2>
-            <p class="subtext">PDF otomatis menyesuaikan halaman &amp; jumlah kotak foto (maks. 4 foto per halaman).</p>
+            <h2>2. Foto Dokumentasi (2–12 Foto)</h2>
+            <p class="subtext">Tekan salah satu tombol di bawah untuk mengambil foto langsung atau memilih dari galeri HP.</p>
           </div>
           <span id="photoCounter" class="counter-pill warn">0 / 12 (min. 2)</span>
         </div>
 
-        <!-- Dropzone / Multi-upload -->
+        <!-- 2 Big Senior-Friendly Upload Buttons -->
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
         <input type="file" id="photoInput" accept="image/*" multiple hidden />
-        <div id="uploadDropzone" class="upload-dropzone" role="button" tabindex="0">
-          <div class="upload-dropzone-title">+ Pilih atau Tarik Foto ke Sini</div>
-          <div id="uploadDropzoneSub" class="upload-dropzone-sub">
-            Bisa pilih banyak foto sekaligus (minimal 2, maksimal 12 foto)
-          </div>
+        <div class="upload-buttons">
+          <button type="button" id="btnCameraUpload" class="upload-big-btn camera">
+            <span class="btn-emoji" aria-hidden="true">📷</span>
+            <span>Ambil Foto Langsung (Kamera)</span>
+          </button>
+          <button type="button" id="btnGalleryUpload" class="upload-big-btn gallery">
+            <span class="btn-emoji" aria-hidden="true">🖼️</span>
+            <span>Pilih Foto dari Galeri HP</span>
+          </button>
+        </div>
+
+        <div id="photoStatusBox" class="photo-status-box warn">
+          Belum ada foto. Ambil atau pilih minimal 2 foto dokumentasi.
         </div>
 
         <div class="photo-toolbar">
-          <label class="select-inline" for="fitMode">
-            <span>Tampilan foto:</span>
-            <select id="fitMode">
-              <option value="contain" selected>Utuh (tidak terpotong)</option>
-              <option value="cover">Penuh (auto-crop)</option>
-            </select>
-          </label>
-          <button type="button" id="btnClearPhotos" class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" hidden>
+          <button type="button" id="btnClearPhotos" class="btn btn-ghost" style="padding:7px 12px;font-size:13.5px;" hidden>
             Hapus Semua Foto
           </button>
         </div>
@@ -1106,16 +1190,19 @@
         <div id="photoList" class="photo-list"></div>
       </div>
 
-      <!-- Mobile sticky action bar -->
-      <div class="mobile-actions">
-        <button type="button" id="btnSendDriveMobile" class="btn btn-primary btn-full">
-          Rekam Laporan
+      <!-- Big Bottom Submit CTA + Optional Mobile Preview Toggle -->
+      <div class="submit-cta-wrap">
+        <button type="button" id="btnSendDriveMobile" class="btn btn-primary btn-submit-big">
+          ✓ REKAM LAPORAN SEKARANG
+        </button>
+        <button type="button" id="btnTogglePreview" class="btn btn-secondary mobile-preview-toggle">
+          👁 Lihat Contoh Hasil PDF (Opsional)
         </button>
       </div>
     </section>
 
     <!-- Right Column: Live A4 Preview -->
-    <section class="panel preview-panel" aria-label="Pratinjau Dokumen PDF">
+    <section id="previewPanel" class="panel preview-panel mobile-collapsed" aria-label="Pratinjau Dokumen PDF">
       <div class="preview-header no-print">
         <div>
           <h2>Pratinjau PDF (A4)</h2>
@@ -1433,14 +1520,17 @@
       btnClearPahlawan: document.getElementById("btnClearPahlawan"),
       petugas: document.getElementById("petugas"),
       penutup: document.getElementById("penutup"),
-      fitMode: document.getElementById("fitMode"),
       datalist: document.getElementById("daftar-provinsi"),
+      cameraInput: document.getElementById("cameraInput"),
       photoInput: document.getElementById("photoInput"),
-      uploadDropzone: document.getElementById("uploadDropzone"),
-      uploadDropzoneSub: document.getElementById("uploadDropzoneSub"),
+      btnCameraUpload: document.getElementById("btnCameraUpload"),
+      btnGalleryUpload: document.getElementById("btnGalleryUpload"),
+      photoStatusBox: document.getElementById("photoStatusBox"),
       photoList: document.getElementById("photoList"),
       photoCounter: document.getElementById("photoCounter"),
       pageCountBadge: document.getElementById("pageCountBadge"),
+      previewPanel: document.getElementById("previewPanel"),
+      btnTogglePreview: document.getElementById("btnTogglePreview"),
       previewContainer: document.getElementById("previewContainer"),
       btnClearPhotos: document.getElementById("btnClearPhotos"),
       btnReset: document.getElementById("btnReset"),
@@ -1463,8 +1553,9 @@
     };
 
     function getPhotoLabel(photo, idx) {
-      if (photo && typeof photo.customLabel === "string" && photo.customLabel.trim() !== "") {
-        return photo.customLabel;
+      const note = photo && typeof photo.customLabel === "string" ? photo.customLabel.trim() : "";
+      if (note) {
+        return `Foto ${idx + 1} - ${note}`;
       }
       return `Foto ${idx + 1}`;
     }
@@ -1620,7 +1711,6 @@
       els.pahlawan.value = state.pahlawan;
       els.petugas.value = state.petugas;
       els.penutup.value = state.penutup;
-      els.fitMode.value = state.fitMode;
       updatePahlawanStatus();
     }
 
@@ -1730,38 +1820,20 @@
         els.pahlawan.focus();
       });
 
-      els.fitMode.addEventListener("change", () => {
-        state.fitMode = els.fitMode.value;
-        saveMetadata();
-        renderPhotoList();
-        renderPreview();
+      // 2 Big Upload Buttons (Kamera langsung & Galeri HP)
+      els.btnCameraUpload.addEventListener("click", () => {
+        if (state.photos.length >= MAX_PHOTOS) return;
+        els.cameraInput.click();
       });
-
-      // Dropzone click & keyboard
-      els.uploadDropzone.addEventListener("click", () => {
+      els.btnGalleryUpload.addEventListener("click", () => {
         if (state.photos.length >= MAX_PHOTOS) return;
         els.photoInput.click();
       });
-      els.uploadDropzone.addEventListener("keydown", (e) => {
-        if ((e.key === "Enter" || e.key === " ") && state.photos.length < MAX_PHOTOS) {
-          e.preventDefault();
-          els.photoInput.click();
-        }
-      });
 
-      // Dropzone drag & drop
-      els.uploadDropzone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        if (state.photos.length < MAX_PHOTOS) els.uploadDropzone.classList.add("drag-over");
-      });
-      els.uploadDropzone.addEventListener("dragleave", () => {
-        els.uploadDropzone.classList.remove("drag-over");
-      });
-      els.uploadDropzone.addEventListener("drop", async (e) => {
-        e.preventDefault();
-        els.uploadDropzone.classList.remove("drag-over");
-        const files = Array.from(e.dataTransfer?.files || []);
+      els.cameraInput.addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
         if (files.length) await addPhotoFiles(files);
+        e.target.value = "";
       });
 
       els.photoInput.addEventListener("change", async (e) => {
@@ -1769,6 +1841,18 @@
         if (files.length) await addPhotoFiles(files);
         e.target.value = "";
       });
+
+      if (els.btnTogglePreview && els.previewPanel) {
+        els.btnTogglePreview.addEventListener("click", () => {
+          const isCollapsed = els.previewPanel.classList.toggle("mobile-collapsed");
+          els.btnTogglePreview.textContent = isCollapsed
+            ? "👁 Lihat Contoh Hasil PDF (Opsional)"
+            : "✕ Sembunyikan Contoh Hasil PDF";
+          if (!isCollapsed) {
+            els.previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      }
 
       els.btnClearPhotos.addEventListener("click", () => {
         if (!window.confirm("Hapus semua foto yang sudah diunggah?")) return;
@@ -1917,10 +2001,22 @@
       els.btnClearPhotos.hidden = count === 0;
 
       const atMax = count >= MAX_PHOTOS;
-      els.uploadDropzone.classList.toggle("disabled", atMax);
-      els.uploadDropzoneSub.textContent = atMax
-        ? `Batas maksimal ${MAX_PHOTOS} foto tercapai. Hapus foto jika ingin mengganti.`
-        : `Sisa kuota ${MAX_PHOTOS - count} foto lagi (minimal ${MIN_PHOTOS}, maksimal ${MAX_PHOTOS} foto)`;
+      els.btnCameraUpload.disabled = atMax;
+      els.btnGalleryUpload.disabled = atMax;
+
+      if (count === 0) {
+        els.photoStatusBox.className = "photo-status-box warn";
+        els.photoStatusBox.textContent = "Belum ada foto. Tekan tombol hijau (Kamera) atau biru (Galeri) di atas untuk menambahkan minimal 2 foto.";
+      } else if (count < MIN_PHOTOS) {
+        els.photoStatusBox.className = "photo-status-box warn";
+        els.photoStatusBox.textContent = `Baru ${count} foto. Tambahkan minimal ${MIN_PHOTOS - count} foto lagi agar laporan bisa direkam.`;
+      } else if (atMax) {
+        els.photoStatusBox.className = "photo-status-box ok";
+        els.photoStatusBox.textContent = `✓ Sudah ${count} foto (batas maksimal). Silakan isi keterangan lalu tekan tombol merah "REKAM LAPORAN SEKARANG".`;
+      } else {
+        els.photoStatusBox.className = "photo-status-box ok";
+        els.photoStatusBox.textContent = `✓ Sudah ${count} foto — siap direkam! (Masih boleh tambah ${MAX_PHOTOS - count} foto lagi).`;
+      }
 
       const effectiveCount = Math.max(count, 2);
       const totalPages = Math.ceil(effectiveCount / PHOTOS_PER_PAGE);
@@ -1931,10 +2027,6 @@
       els.photoList.innerHTML = "";
 
       if (state.photos.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-photo-note";
-        empty.textContent = "Belum ada foto diunggah. Klik kotak di atas untuk memilih 2–12 foto.";
-        els.photoList.appendChild(empty);
         return;
       }
 
@@ -1943,74 +2035,52 @@
         const card = document.createElement("div");
         card.className = "photo-card";
 
-        // Editable label
-        const top = document.createElement("div");
-        top.className = "photo-card-top";
-
-        const labelInput = document.createElement("input");
-        labelInput.type = "text";
-        labelInput.className = "photo-label-input";
-        labelInput.value = getPhotoLabel(photo, idx);
-        labelInput.placeholder = `Foto ${idx + 1}`;
-        labelInput.setAttribute("aria-label", `Keterangan Foto ${idx + 1}`);
-        labelInput.addEventListener("input", () => {
-          const val = labelInput.value;
-          photo.customLabel = val === `Foto ${idx + 1}` ? null : val;
-          renderPreview();
-        });
-        top.appendChild(labelInput);
-        card.appendChild(top);
+        // Clear Foto number header
+        const badge = document.createElement("div");
+        badge.className = "photo-card-badge";
+        badge.textContent = `Foto ${idx + 1}`;
+        card.appendChild(badge);
 
         // Thumbnail
         const thumb = document.createElement("div");
-        thumb.className = `photo-thumb ${state.fitMode === "cover" ? "fit-cover" : ""}`;
+        thumb.className = "photo-thumb";
         const img = document.createElement("img");
         img.src = photo.dataUrl;
         img.alt = getPhotoLabel(photo, idx);
         thumb.appendChild(img);
         card.appendChild(thumb);
 
-        // Actions: reorder, rotate, delete
+        // Clear framed caption input below photo
+        const captionBox = document.createElement("div");
+        captionBox.className = "photo-caption-box";
+
+        const captionLabel = document.createElement("label");
+        const inputId = `caption-photo-${photo.id}`;
+        captionLabel.htmlFor = inputId;
+        captionLabel.textContent = `Keterangan Foto ${idx + 1} (sedang apa?):`;
+
+        const captionInput = document.createElement("input");
+        captionInput.type = "text";
+        captionInput.id = inputId;
+        captionInput.className = "photo-caption-input";
+        captionInput.value = photo.customLabel || "";
+        captionInput.placeholder = "Contoh: Sedang membersihkan area makam";
+        captionInput.addEventListener("input", () => {
+          photo.customLabel = captionInput.value;
+          renderPreview();
+        });
+
+        captionBox.append(captionLabel, captionInput);
+        card.appendChild(captionBox);
+
+        // 2 Clear Big Text Buttons: Putar Foto & Hapus Foto
         const actions = document.createElement("div");
         actions.className = "photo-card-actions";
 
-        const moveGroup = document.createElement("div");
-        moveGroup.className = "action-group";
-
-        const btnLeft = document.createElement("button");
-        btnLeft.type = "button";
-        btnLeft.className = "icon-btn";
-        btnLeft.textContent = "←";
-        btnLeft.title = "Geser ke kiri";
-        btnLeft.disabled = idx === 0;
-        btnLeft.addEventListener("click", () => {
-          if (idx === 0) return;
-          [state.photos[idx - 1], state.photos[idx]] = [state.photos[idx], state.photos[idx - 1]];
-          renderAll();
-        });
-
-        const btnRight = document.createElement("button");
-        btnRight.type = "button";
-        btnRight.className = "icon-btn";
-        btnRight.textContent = "→";
-        btnRight.title = "Geser ke kanan";
-        btnRight.disabled = idx === state.photos.length - 1;
-        btnRight.addEventListener("click", () => {
-          if (idx === state.photos.length - 1) return;
-          [state.photos[idx + 1], state.photos[idx]] = [state.photos[idx], state.photos[idx + 1]];
-          renderAll();
-        });
-
-        moveGroup.append(btnLeft, btnRight);
-
-        const editGroup = document.createElement("div");
-        editGroup.className = "action-group";
-
         const btnRotate = document.createElement("button");
         btnRotate.type = "button";
-        btnRotate.className = "icon-btn";
-        btnRotate.textContent = "↻";
-        btnRotate.title = "Putar 90°";
+        btnRotate.className = "photo-action-btn";
+        btnRotate.textContent = "↻ Putar Foto";
         btnRotate.addEventListener("click", async () => {
           const rotated = await rotateImageDataUrl(photo.dataUrl);
           photo.dataUrl = rotated.dataUrl;
@@ -2021,15 +2091,14 @@
 
         const btnDel = document.createElement("button");
         btnDel.type = "button";
-        btnDel.className = "icon-btn delete";
-        btnDel.textContent = "Hapus";
+        btnDel.className = "photo-action-btn delete";
+        btnDel.textContent = "🗑 Hapus Foto";
         btnDel.addEventListener("click", () => {
           state.photos.splice(idx, 1);
           renderAll();
         });
 
-        editGroup.append(btnRotate, btnDel);
-        actions.append(moveGroup, editGroup);
+        actions.append(btnRotate, btnDel);
         card.appendChild(actions);
 
         frag.appendChild(card);
@@ -2549,7 +2618,7 @@
       els.btnSendDrive.disabled = busy;
       els.btnSendDriveMobile.disabled = busy;
       els.btnSendDriveLabel.textContent = busy ? "Merekam Laporan..." : "Rekam Laporan";
-      els.btnSendDriveMobile.textContent = busy ? "Merekam Laporan..." : "Rekam Laporan";
+      els.btnSendDriveMobile.textContent = busy ? "Sedang Merekam Laporan..." : "✓ REKAM LAPORAN SEKARANG";
     }
 
     let toastTimer = null;
