@@ -928,8 +928,9 @@
     const MIN_PHOTOS = 2;
     const MAX_PHOTOS = 12;
     const PHOTOS_PER_PAGE = 4;
-    const MAX_IMAGE_DIM = 1400;
-    const JPEG_QUALITY = 0.86;
+    const MAX_IMAGE_DIM = 1200;
+    const JPEG_QUALITY = 0.82;
+    const TARGET_MAX_PDF_BYTES = 950 * 1024; // Target otomatis <= ~0.95 MB (dibawah 1 MB)
 
     const state = {
       provinsi: "",
@@ -1485,35 +1486,46 @@
     }
 
     /* ------------------------------------------------------------------------
-       PDF Generation (Exact A4 Vector + Crisp Adaptive Grid)
+       PDF Generation (Exact A4 Vector + Auto-Compress <= 1 MB)
        ------------------------------------------------------------------------ */
-    function cropImageToBox(dataUrl, targetRatio) {
+    function reencodeImageForPdf(dataUrl, { maxDim, quality, targetRatio = null }) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const srcW = img.naturalWidth;
           const srcH = img.naturalHeight;
-          const srcRatio = srcW / srcH;
-
           let sx = 0, sy = 0, sw = srcW, sh = srcH;
-          if (srcRatio > targetRatio) {
-            sw = srcH * targetRatio;
-            sx = (srcW - sw) / 2;
+
+          if (targetRatio) {
+            const srcRatio = srcW / srcH;
+            if (srcRatio > targetRatio) {
+              sw = srcH * targetRatio;
+              sx = (srcW - sw) / 2;
+            } else {
+              sh = srcW / targetRatio;
+              sy = (srcH - sh) / 2;
+            }
+          }
+
+          let outW = sw;
+          let outH = sh;
+          if (outW > maxDim || outH > maxDim) {
+            const scale = maxDim / Math.max(outW, outH);
+            outW = Math.max(1, Math.round(outW * scale));
+            outH = Math.max(1, Math.round(outH * scale));
           } else {
-            sh = srcW / targetRatio;
-            sy = (srcH - sh) / 2;
+            outW = Math.max(1, Math.round(outW));
+            outH = Math.max(1, Math.round(outH));
           }
 
           const canvas = document.createElement("canvas");
-          const outW = Math.min(Math.round(sw), MAX_IMAGE_DIM);
-          const outH = Math.round(outW / targetRatio);
           canvas.width = outW;
           canvas.height = outH;
           const ctx = canvas.getContext("2d");
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, outW, outH);
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-          resolve(canvas.toDataURL("image/jpeg", JPEG_QUALITY));
+          resolve(canvas.toDataURL("image/jpeg", quality));
         };
         img.src = dataUrl;
       });
@@ -1536,7 +1548,7 @@
       return `${parts.join("_")}.pdf`;
     }
 
-    async function buildPdfDocument() {
+    async function buildPdfDocument(imgOpts = { maxDim: 1000, quality: 0.76 }) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({
         orientation: "portrait",
@@ -1647,9 +1659,17 @@
               const boxH = rowH - labelH - padBottom;
 
               if (state.fitMode === "cover") {
-                const cropped = await cropImageToBox(item.dataUrl, boxW / boxH);
+                const cropped = await reencodeImageForPdf(item.dataUrl, {
+                  maxDim: imgOpts.maxDim,
+                  quality: imgOpts.quality,
+                  targetRatio: boxW / boxH,
+                });
                 doc.addImage(cropped, "JPEG", boxX, boxY, boxW, boxH, undefined, "FAST");
               } else {
+                const compressed = await reencodeImageForPdf(item.dataUrl, {
+                  maxDim: imgOpts.maxDim,
+                  quality: imgOpts.quality,
+                });
                 const imgRatio = item.width / item.height;
                 const boxRatio = boxW / boxH;
                 let drawW = boxW;
@@ -1661,7 +1681,7 @@
                 }
                 const drawX = boxX + (boxW - drawW) / 2;
                 const drawY = boxY + (boxH - drawH) / 2;
-                doc.addImage(item.dataUrl, "JPEG", drawX, drawY, drawW, drawH, undefined, "FAST");
+                doc.addImage(compressed, "JPEG", drawX, drawY, drawW, drawH, undefined, "FAST");
               }
             }
           }
@@ -1703,6 +1723,50 @@
       }
     }
 
+    async function buildCompressedPdfUnderLimit() {
+      const n = state.photos.length;
+      const presets = n <= 4
+        ? [
+            { maxDim: 1100, quality: 0.78 },
+            { maxDim: 850, quality: 0.65 },
+            { maxDim: 680, quality: 0.54 },
+            { maxDim: 520, quality: 0.45 },
+          ]
+        : n <= 8
+        ? [
+            { maxDim: 900, quality: 0.70 },
+            { maxDim: 720, quality: 0.58 },
+            { maxDim: 580, quality: 0.48 },
+            { maxDim: 460, quality: 0.40 },
+          ]
+        : [
+            { maxDim: 760, quality: 0.62 },
+            { maxDim: 620, quality: 0.52 },
+            { maxDim: 500, quality: 0.44 },
+            { maxDim: 400, quality: 0.36 },
+          ];
+
+      let best = null;
+      for (const preset of presets) {
+        const built = await buildPdfDocument(preset);
+        const dataUri = built.doc.output("datauristring");
+        const pdfBase64 = dataUri.split(",")[1];
+        const byteSize = Math.ceil((pdfBase64.length * 3) / 4);
+        best = { ...built, pdfBase64, byteSize };
+        if (byteSize <= TARGET_MAX_PDF_BYTES) {
+          break;
+        }
+      }
+      return best;
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024 * 1024) {
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
     async function sendToGoogleDrive() {
       if (!CONFIG.APPS_SCRIPT_URL || !CONFIG.APPS_SCRIPT_URL.trim()) {
         showToast("URL Google Apps Script belum diatur.");
@@ -1717,11 +1781,9 @@
         return;
       }
 
-      setBusy(true, "drive");
+      setBusy(true);
       try {
-        const { doc, filename } = await buildPdfDocument();
-        const dataUri = doc.output("datauristring");
-        const pdfBase64 = dataUri.split(",")[1];
+        const { doc, filename, pdfBase64, byteSize } = await buildCompressedPdfUnderLimit();
 
         const payload = {
           filename,
@@ -1747,10 +1809,11 @@
           doc.save(filename);
         }
 
+        const sizeLabel = formatFileSize(byteSize);
         const detailParts = [state.pahlawan.trim(), state.provinsi.trim()].filter(Boolean);
         els.successModalDesc.textContent = detailParts.length
-          ? `Laporan "${detailParts.join(" — ")}" (${state.photos.length} foto) sudah tersimpan rapi di Google Drive.`
-          : `Laporan PDF (${state.photos.length} foto) sudah tersimpan rapi di Google Drive.`;
+          ? `Laporan "${detailParts.join(" — ")}" (${state.photos.length} foto, ${sizeLabel}) sudah tersimpan rapi di Google Drive.`
+          : `Laporan PDF (${state.photos.length} foto, ${sizeLabel}) sudah tersimpan rapi di Google Drive.`;
         els.successModal.hidden = false;
       } catch (err) {
         console.error(err);
