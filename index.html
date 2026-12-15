@@ -947,7 +947,7 @@
     <div class="modal-card">
       <div class="modal-icon" aria-hidden="true">✓</div>
       <h3 id="successModalTitle">Selamat, datamu sudah terekam!</h3>
-      <p id="successModalDesc">Laporan PDF sudah tersimpan otomatis ke Google Drive.</p>
+      <p id="successModalDesc">Laporan PDF sudah tersimpan di Kantor Pusat.</p>
       <div class="modal-actions">
         <button type="button" id="btnModalClose" class="btn btn-primary" style="min-width:140px;">Selesai / Tutup</button>
       </div>
@@ -1870,7 +1870,7 @@
         return;
       }
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        showToast("Koneksi internet diperlukan untuk mengirim ke Google Drive.");
+        showToast("Koneksi internet diperlukan untuk merekam laporan ke Kantor Pusat.");
         return;
       }
 
@@ -1895,7 +1895,7 @@
 
         const result = await res.json();
         if (!res.ok || !result.ok) {
-          throw new Error(result.error || "Gagal menyimpan ke Google Drive.");
+          throw new Error(result.error || "Gagal menyimpan laporan ke Kantor Pusat.");
         }
 
         if (CONFIG.AUTO_DOWNLOAD_ON_SEND) {
@@ -1906,8 +1906,8 @@
         const photoCount = state.photos.length;
         const detailParts = [state.pahlawan.trim(), state.provinsi.trim()].filter(Boolean);
         els.successModalDesc.textContent = detailParts.length
-          ? `Laporan "${detailParts.join(" — ")}" (${photoCount} foto, ${sizeLabel}) sudah tersimpan rapi di Google Drive. Formulir telah direset otomatis.`
-          : `Laporan PDF (${photoCount} foto, ${sizeLabel}) sudah tersimpan rapi di Google Drive. Formulir telah direset otomatis.`;
+          ? `Laporan "${detailParts.join(" — ")}" (${photoCount} foto, ${sizeLabel}) sudah tersimpan di Kantor Pusat. Formulir telah direset otomatis.`
+          : `Laporan PDF (${photoCount} foto, ${sizeLabel}) sudah tersimpan di Kantor Pusat. Formulir telah direset otomatis.`;
 
         // Reset seluruh tampilan & data form otomatis setelah berhasil terekam
         resetAllState();
