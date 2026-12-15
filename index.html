@@ -292,19 +292,20 @@
     }
 
     .combo-input-row input {
-      padding-right: 34px;
+      padding-right: 42px;
     }
 
     .combo-clear {
       position: absolute;
       right: 8px;
-      width: 22px;
-      height: 22px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: none;
       background: #e2e8f0;
-      color: #475569;
-      font-size: 14px;
+      color: #334155;
+      font-size: 18px;
+      font-weight: 700;
       line-height: 1;
       cursor: pointer;
       display: grid;
@@ -322,14 +323,14 @@
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 240px;
+      max-height: 280px;
       overflow-y: auto;
       background: #fff;
-      border: 1px solid var(--border-strong);
+      border: 1.5px solid #94a3b8;
       border-radius: var(--radius-sm);
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
       z-index: 40;
-      padding: 4px;
+      padding: 6px;
     }
 
     .combo-item {
@@ -337,13 +338,14 @@
       text-align: left;
       background: transparent;
       border: none;
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 13.5px;
+      border-radius: 8px;
+      padding: 12px 12px;
+      font-size: 16px;
       font-family: inherit;
       color: var(--text);
       cursor: pointer;
       display: block;
+      border-bottom: 1px solid #f1f5f9;
     }
 
     .combo-item:hover,
@@ -1007,10 +1009,10 @@
         grid-template-columns: 1fr;
         padding: 14px;
       }
+      .topbar-actions { display: none !important; }
       .mobile-preview-toggle { display: inline-flex; width: 100%; min-height: 48px; font-size: 15px; }
       .preview-panel.mobile-collapsed .preview-pages,
       .preview-panel.mobile-collapsed .preview-header { display: none; }
-      .topbar-actions .btn-secondary { display: none; }
     }
 
     @media (max-width: 640px) {
@@ -1105,14 +1107,9 @@
         <div class="form-grid">
           <div class="field">
             <label for="provinsi">Provinsi</label>
-            <input
-              type="text"
-              id="provinsi"
-              list="daftar-provinsi"
-              placeholder="Pilih atau ketik nama provinsi..."
-              autocomplete="off"
-            />
-            <datalist id="daftar-provinsi"></datalist>
+            <select id="provinsi">
+              <option value="">-- Pilih Provinsi --</option>
+            </select>
           </div>
 
           <div class="field">
@@ -1122,7 +1119,7 @@
                 <input
                   type="text"
                   id="pahlawan"
-                  placeholder="Cari dan pilih dari 235 Pahlawan Nasional..."
+                  placeholder="Ketik sebagian nama lalu pilih dari daftar..."
                   autocomplete="off"
                   role="combobox"
                   aria-expanded="false"
@@ -1141,14 +1138,14 @@
             <input
               type="text"
               id="petugas"
-              placeholder="Nama lengkap petugas"
+              placeholder="Tulis nama lengkap Anda"
               autocomplete="off"
             />
           </div>
 
           <div class="field">
-            <label for="penutup">Kalimat Penutup (Halaman Terakhir)</label>
-            <textarea id="penutup" rows="2" placeholder="Demikian ..">Demikian ..</textarea>
+            <label for="penutup">Kalimat Penutup Laporan</label>
+            <textarea id="penutup" rows="2" placeholder="Demikian laporan perawatan Makam Pahlawan Nasional ini kami sampaikan. Terima kasih.">Demikian laporan perawatan Makam Pahlawan Nasional ini kami sampaikan. Terima kasih.</textarea>
           </div>
         </div>
       </div>
@@ -1500,11 +1497,13 @@
     const JPEG_QUALITY = 0.82;
     const TARGET_MAX_PDF_BYTES = 950 * 1024; // Target otomatis <= ~0.95 MB (dibawah 1 MB)
 
+    const DEFAULT_CLOSING = "Demikian laporan perawatan Makam Pahlawan Nasional ini kami sampaikan. Terima kasih.";
+
     const state = {
       provinsi: "",
       pahlawan: "",
       petugas: "",
-      penutup: "Demikian ..",
+      penutup: DEFAULT_CLOSING,
       fitMode: "contain", // "contain" | "cover"
       photos: [], // [{ id, customLabel: string|null, dataUrl, width, height }]
     };
@@ -1520,7 +1519,6 @@
       btnClearPahlawan: document.getElementById("btnClearPahlawan"),
       petugas: document.getElementById("petugas"),
       penutup: document.getElementById("penutup"),
-      datalist: document.getElementById("daftar-provinsi"),
       cameraInput: document.getElementById("cameraInput"),
       photoInput: document.getElementById("photoInput"),
       btnCameraUpload: document.getElementById("btnCameraUpload"),
@@ -1565,9 +1563,10 @@
       PROVINCES.forEach((prov) => {
         const opt = document.createElement("option");
         opt.value = prov;
+        opt.textContent = prov;
         frag.appendChild(opt);
       });
-      els.datalist.appendChild(frag);
+      els.provinsi.appendChild(frag);
 
       if (els.topbarLogo) els.topbarLogo.src = KEMENSOS_LOGO_DATA_URL;
       if (els.closedLogo) els.closedLogo.src = KEMENSOS_LOGO_DATA_URL;
@@ -1660,7 +1659,7 @@
       state.provinsi = "";
       state.pahlawan = "";
       state.petugas = "";
-      state.penutup = "Demikian ..";
+      state.penutup = DEFAULT_CLOSING;
       state.photos = [];
       try {
         localStorage.removeItem(STORAGE_KEY);
@@ -1786,7 +1785,11 @@
         });
       };
 
-      bindText(els.provinsi, "provinsi");
+      els.provinsi.addEventListener("change", () => {
+        state.provinsi = els.provinsi.value;
+        saveMetadata();
+        renderPreview();
+      });
       bindText(els.petugas, "petugas");
       bindText(els.penutup, "penutup");
 
@@ -2549,9 +2552,19 @@
         showToast("URL Google Apps Script belum diatur.");
         return;
       }
+      if (!state.provinsi) {
+        showToast("Pilih Provinsi terlebih dahulu.");
+        els.provinsi.focus();
+        return;
+      }
       if (!PAHLAWAN_SET.has(state.pahlawan)) {
         showToast("Pilih nama Pahlawan Nasional dari daftar resmi terlebih dahulu.");
         els.pahlawan.focus();
+        return;
+      }
+      if (!state.petugas.trim()) {
+        showToast("Isi Nama Petugas terlebih dahulu.");
+        els.petugas.focus();
         return;
       }
       if (state.photos.length < MIN_PHOTOS) {
