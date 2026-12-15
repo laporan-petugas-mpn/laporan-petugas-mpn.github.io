@@ -647,6 +647,68 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Success Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      animation: modalPop 0.18s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 30px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
     /* Responsive */
     @media (max-width: 980px) {
       .workspace {
@@ -705,23 +767,15 @@
         <div class="brand-badge" aria-hidden="true">MPN</div>
         <div>
           <h1>Laporan Petugas Makam Pahlawan Nasional</h1>
-          <p>Isi data, unggah 2–12 foto dokumentasi, lalu unduh langsung sebagai PDF A4 rapi.</p>
+          <p>Isi data, unggah 2–12 foto dokumentasi, lalu klik Rekam Laporan.</p>
         </div>
       </div>
       <div class="topbar-actions">
         <button type="button" id="btnReset" class="btn btn-ghost" title="Kosongkan semua isian">
           Reset
         </button>
-        <button type="button" id="btnPrint" class="btn btn-secondary" title="Cetak atau simpan PDF lewat browser">
-          Cetak / Print
-        </button>
-        <button type="button" id="btnDownloadPdf" class="btn btn-secondary">
-          <span aria-hidden="true">↓</span>
-          <span id="btnDownloadLabel">Download PDF</span>
-        </button>
-        <button type="button" id="btnSendDrive" class="btn btn-primary" hidden>
-          <span aria-hidden="true">↑</span>
-          <span id="btnSendDriveLabel">Kirim ke Drive</span>
+        <button type="button" id="btnSendDrive" class="btn btn-primary">
+          <span id="btnSendDriveLabel">Rekam Laporan</span>
         </button>
       </div>
     </div>
@@ -813,11 +867,8 @@
 
       <!-- Mobile sticky action bar -->
       <div class="mobile-actions">
-        <button type="button" id="btnSendDriveMobile" class="btn btn-primary btn-full" style="margin-bottom:8px;" hidden>
-          ↑ Kirim Laporan ke Google Drive
-        </button>
-        <button type="button" id="btnDownloadPdfMobile" class="btn btn-primary btn-full">
-          ↓ Download PDF Laporan
+        <button type="button" id="btnSendDriveMobile" class="btn btn-primary btn-full">
+          Rekam Laporan
         </button>
       </div>
     </section>
@@ -838,6 +889,19 @@
 
   <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 
+  <!-- Success Modal -->
+  <div id="successModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="successModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">✓</div>
+      <h3 id="successModalTitle">Selamat, datamu sudah terekam!</h3>
+      <p id="successModalDesc">Laporan PDF sudah tersimpan otomatis ke Google Drive.</p>
+      <div class="modal-actions">
+        <button type="button" id="btnModalNew" class="btn btn-primary">Buat Laporan Baru</button>
+        <button type="button" id="btnModalClose" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ========================================================================
        KONFIGURASI ONLINE (GOOGLE DRIVE)
@@ -846,7 +910,7 @@
        ======================================================================== */
     const CONFIG = {
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby0DXmEAKliEr7S1WZe4zcGqkiq-adhVqMeDYxfXDA-EkNCMs9hh1MM7wW_54pKA4k07A/exec",
-      AUTO_DOWNLOAD_ON_SEND: true, // Otomatis unduh salinan PDF ke perangkat petugas saat terkirim
+      AUTO_DOWNLOAD_ON_SEND: false,
     };
 
     const PROVINCES = [
@@ -894,13 +958,13 @@
       previewContainer: document.getElementById("previewContainer"),
       btnClearPhotos: document.getElementById("btnClearPhotos"),
       btnReset: document.getElementById("btnReset"),
-      btnPrint: document.getElementById("btnPrint"),
-      btnDownloadPdf: document.getElementById("btnDownloadPdf"),
-      btnDownloadPdfMobile: document.getElementById("btnDownloadPdfMobile"),
-      btnDownloadLabel: document.getElementById("btnDownloadLabel"),
       btnSendDrive: document.getElementById("btnSendDrive"),
       btnSendDriveMobile: document.getElementById("btnSendDriveMobile"),
       btnSendDriveLabel: document.getElementById("btnSendDriveLabel"),
+      successModal: document.getElementById("successModal"),
+      successModalDesc: document.getElementById("successModalDesc"),
+      btnModalNew: document.getElementById("btnModalNew"),
+      btnModalClose: document.getElementById("btnModalClose"),
       toast: document.getElementById("toast"),
     };
 
@@ -922,24 +986,8 @@
 
       loadSavedMetadata();
       syncInputsFromState();
-      setupDriveIntegrationUi();
       bindEvents();
       renderAll();
-    }
-
-    function setupDriveIntegrationUi() {
-      const hasDrive = Boolean(CONFIG.APPS_SCRIPT_URL && CONFIG.APPS_SCRIPT_URL.trim());
-      els.btnSendDrive.hidden = !hasDrive;
-      els.btnSendDriveMobile.hidden = !hasDrive;
-
-      // Jika Google Drive belum dipasang, jadikan tombol Download PDF sebagai tombol utama
-      if (!hasDrive) {
-        els.btnDownloadPdf.classList.remove("btn-secondary");
-        els.btnDownloadPdf.classList.add("btn-primary");
-      } else {
-        els.btnDownloadPdfMobile.classList.remove("btn-primary");
-        els.btnDownloadPdfMobile.classList.add("btn-secondary");
-      }
     }
 
     function loadSavedMetadata() {
@@ -1056,18 +1104,24 @@
         showToast("Formulir dikosongkan.");
       });
 
-      els.btnPrint.addEventListener("click", () => {
-        if (state.photos.length < MIN_PHOTOS) {
-          showToast(`Unggah minimal ${MIN_PHOTOS} foto dokumentasi terlebih dahulu.`);
-          return;
-        }
-        window.print();
-      });
-
-      els.btnDownloadPdf.addEventListener("click", generatePdf);
-      els.btnDownloadPdfMobile.addEventListener("click", generatePdf);
       els.btnSendDrive.addEventListener("click", sendToGoogleDrive);
       els.btnSendDriveMobile.addEventListener("click", sendToGoogleDrive);
+
+      els.btnModalClose.addEventListener("click", () => {
+        els.successModal.hidden = true;
+      });
+      els.successModal.addEventListener("click", (e) => {
+        if (e.target === els.successModal) els.successModal.hidden = true;
+      });
+      els.btnModalNew.addEventListener("click", () => {
+        els.successModal.hidden = true;
+        state.pahlawan = "";
+        state.photos = [];
+        saveMetadata();
+        syncInputsFromState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     }
 
     /* ------------------------------------------------------------------------
@@ -1693,36 +1747,24 @@
           doc.save(filename);
         }
 
-        showToast(`Berhasil terkirim ke Google Drive! (${filename})`, 5000);
+        const detailParts = [state.pahlawan.trim(), state.provinsi.trim()].filter(Boolean);
+        els.successModalDesc.textContent = detailParts.length
+          ? `Laporan "${detailParts.join(" — ")}" (${state.photos.length} foto) sudah tersimpan rapi di Google Drive.`
+          : `Laporan PDF (${state.photos.length} foto) sudah tersimpan rapi di Google Drive.`;
+        els.successModal.hidden = false;
       } catch (err) {
         console.error(err);
-        showToast(err.message || "Gagal mengirim ke Google Drive. Cek koneksi internet.", 4500);
+        showToast(err.message || "Gagal merekam laporan. Cek koneksi internet.", 4500);
       } finally {
         setBusy(false);
       }
     }
 
-    function setBusy(busy, mode = "download") {
-      els.btnDownloadPdf.disabled = busy;
-      els.btnDownloadPdfMobile.disabled = busy;
+    function setBusy(busy) {
       els.btnSendDrive.disabled = busy;
       els.btnSendDriveMobile.disabled = busy;
-
-      if (busy && mode === "drive") {
-        els.btnSendDriveLabel.textContent = "Mengirim ke Drive...";
-        els.btnSendDriveMobile.textContent = "Mengirim ke Google Drive...";
-      } else {
-        els.btnSendDriveLabel.textContent = "Kirim ke Drive";
-        els.btnSendDriveMobile.textContent = "↑ Kirim Laporan ke Google Drive";
-      }
-
-      if (busy && mode === "download") {
-        els.btnDownloadLabel.textContent = "Membuat PDF...";
-        els.btnDownloadPdfMobile.textContent = "Membuat PDF...";
-      } else {
-        els.btnDownloadLabel.textContent = "Download PDF";
-        els.btnDownloadPdfMobile.textContent = "↓ Download PDF Laporan";
-      }
+      els.btnSendDriveLabel.textContent = busy ? "Merekam Laporan..." : "Rekam Laporan";
+      els.btnSendDriveMobile.textContent = busy ? "Merekam Laporan..." : "Rekam Laporan";
     }
 
     let toastTimer = null;
