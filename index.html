@@ -371,25 +371,24 @@
       font-weight: 600;
     }
 
-    /* Senior-Friendly Big Upload Buttons */
+    /* Senior-Friendly Single Gallery Upload Button */
     .upload-buttons {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
 
     .upload-big-btn {
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      min-height: 76px;
-      padding: 12px 10px;
+      gap: 10px;
+      min-height: 64px;
+      padding: 14px 18px;
       border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16.5px;
+      font-weight: 800;
       font-family: inherit;
       cursor: pointer;
       border: 2px solid transparent;
@@ -406,17 +405,40 @@
       line-height: 1;
     }
 
-    .upload-big-btn.camera {
-      background: #15803d;
-      color: #fff;
-    }
-    .upload-big-btn.camera:hover:not(:disabled) { background: #166534; }
-
     .upload-big-btn.gallery {
       background: #1d4ed8;
       color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
     }
     .upload-big-btn.gallery:hover:not(:disabled) { background: #1e40af; }
+
+    /* Quick Officer Auto-Fill Box (from Google Sheets "Data Petugas") */
+    .officer-lookup-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 4px;
+    }
+
+    .officer-lookup-box label {
+      color: #1e3a8a;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .officer-lookup-sub {
+      font-size: 12.5px;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+    }
+
+    .officer-item-sub {
+      display: block;
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
 
     .photo-status-box {
       padding: 11px 14px;
@@ -1105,6 +1127,25 @@
         </div>
 
         <div class="form-grid">
+          <!-- Smart Officer Auto-Fill (automatically appears when tab "Data Petugas" has entries) -->
+          <div id="officerLookupBox" class="field officer-lookup-box" hidden>
+            <label for="officerSearch">Cari Nama Anda (Isi Otomatis)</label>
+            <span class="officer-lookup-sub">Pilih nama Anda agar Provinsi &amp; Pahlawan Nasional langsung terisi otomatis</span>
+            <div class="combo-wrap">
+              <div class="combo-input-row">
+                <input
+                  type="text"
+                  id="officerSearch"
+                  placeholder="Ketik nama Anda lalu pilih..."
+                  autocomplete="off"
+                />
+                <button type="button" id="btnClearOfficerSearch" class="combo-clear" title="Hapus pencarian" hidden>×</button>
+              </div>
+              <div id="officerSearchList" class="combo-list" role="listbox" hidden></div>
+            </div>
+            <span id="officerLookupStatus" class="combo-status"></span>
+          </div>
+
           <div class="field">
             <label for="provinsi">Provinsi</label>
             <select id="provinsi">
@@ -1154,27 +1195,22 @@
         <div class="card-header">
           <div>
             <h2>2. Foto Dokumentasi (2–12 Foto)</h2>
-            <p class="subtext">Tekan salah satu tombol di bawah untuk mengambil foto langsung atau memilih dari galeri HP.</p>
+            <p class="subtext">Tekan tombol biru di bawah untuk memilih 2 sampai 12 foto dari galeri HP Anda.</p>
           </div>
           <span id="photoCounter" class="counter-pill warn">0 / 12 (min. 2)</span>
         </div>
 
-        <!-- 2 Big Senior-Friendly Upload Buttons -->
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+        <!-- Single Big Senior-Friendly Gallery Upload Button -->
         <input type="file" id="photoInput" accept="image/*" multiple hidden />
         <div class="upload-buttons">
-          <button type="button" id="btnCameraUpload" class="upload-big-btn camera">
-            <span class="btn-emoji" aria-hidden="true">📷</span>
-            <span>Ambil Foto Langsung (Kamera)</span>
-          </button>
           <button type="button" id="btnGalleryUpload" class="upload-big-btn gallery">
             <span class="btn-emoji" aria-hidden="true">🖼️</span>
-            <span>Pilih Foto dari Galeri HP</span>
+            <span>PILIH FOTO DARI GALERI HP</span>
           </button>
         </div>
 
         <div id="photoStatusBox" class="photo-status-box warn">
-          Belum ada foto. Ambil atau pilih minimal 2 foto dokumentasi.
+          Belum ada foto. Tekan tombol biru di atas untuk memilih minimal 2 foto dari galeri HP.
         </div>
 
         <div class="photo-toolbar">
@@ -1509,8 +1545,14 @@
     };
 
     let nextPhotoId = 1;
+    let officersDirectory = [];
 
     const els = {
+      officerLookupBox: document.getElementById("officerLookupBox"),
+      officerSearch: document.getElementById("officerSearch"),
+      officerSearchList: document.getElementById("officerSearchList"),
+      officerLookupStatus: document.getElementById("officerLookupStatus"),
+      btnClearOfficerSearch: document.getElementById("btnClearOfficerSearch"),
       provinsi: document.getElementById("provinsi"),
       pahlawan: document.getElementById("pahlawan"),
       pahlawanCombo: document.getElementById("pahlawanCombo"),
@@ -1519,9 +1561,7 @@
       btnClearPahlawan: document.getElementById("btnClearPahlawan"),
       petugas: document.getElementById("petugas"),
       penutup: document.getElementById("penutup"),
-      cameraInput: document.getElementById("cameraInput"),
       photoInput: document.getElementById("photoInput"),
-      btnCameraUpload: document.getElementById("btnCameraUpload"),
       btnGalleryUpload: document.getElementById("btnGalleryUpload"),
       photoStatusBox: document.getElementById("photoStatusBox"),
       photoList: document.getElementById("photoList"),
@@ -1588,16 +1628,28 @@
     }
 
     function applySystemStatus(status) {
+      if (status && Array.isArray(status.officers) && status.officers.length > 0) {
+        officersDirectory = status.officers;
+        els.officerLookupBox.hidden = false;
+      } else {
+        officersDirectory = [];
+        els.officerLookupBox.hidden = true;
+      }
+
       if (!status || status.open !== false) {
         els.closedScreen.hidden = true;
         els.mainWorkspace.hidden = false;
         if (els.topbarActions) els.topbarActions.hidden = false;
 
+        const bannerParts = [];
+        if (status && status.periodLabel) {
+          bannerParts.push(`Periode Aktif: ${status.periodLabel}`);
+        }
         if (status && status.endDate) {
-          const rangeText = status.startDate
-            ? `Periode pelaporan aktif: ${formatIndoDate(status.startDate)} s.d. ${formatIndoDate(status.endDate)}`
-            : `Batas akhir pengisian laporan: ${formatIndoDate(status.endDate)}`;
-          els.scheduleBanner.textContent = rangeText;
+          bannerParts.push(`Batas akhir: ${formatIndoDate(status.endDate)}`);
+        }
+        if (bannerParts.length) {
+          els.scheduleBanner.textContent = bannerParts.join("  •  ");
           els.scheduleBanner.hidden = false;
         } else {
           els.scheduleBanner.hidden = true;
@@ -1667,6 +1719,12 @@
         // Ignore storage errors
       }
       syncInputsFromState();
+      if (els.officerSearch) els.officerSearch.value = "";
+      if (els.btnClearOfficerSearch) els.btnClearOfficerSearch.hidden = true;
+      if (els.officerLookupStatus) {
+        els.officerLookupStatus.textContent = "";
+        els.officerLookupStatus.className = "combo-status";
+      }
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1823,20 +1881,87 @@
         els.pahlawan.focus();
       });
 
-      // 2 Big Upload Buttons (Kamera langsung & Galeri HP)
-      els.btnCameraUpload.addEventListener("click", () => {
-        if (state.photos.length >= MAX_PHOTOS) return;
-        els.cameraInput.click();
+      // Officer Quick Auto-Fill (from Google Sheets "Data Petugas")
+      const renderOfficerDropdown = (query) => {
+        const q = (query || "").trim().toLowerCase();
+        const matches = q
+          ? officersDirectory.filter(
+              (o) =>
+                o.nama.toLowerCase().includes(q) ||
+                o.pahlawan.toLowerCase().includes(q) ||
+                o.provinsi.toLowerCase().includes(q)
+            )
+          : officersDirectory;
+
+        els.officerSearchList.innerHTML = "";
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "combo-empty";
+          empty.textContent = "Nama tidak ditemukan. Anda tetap bisa mengisi manual di bawah.";
+          els.officerSearchList.appendChild(empty);
+        } else {
+          const frag = document.createDocumentFragment();
+          matches.slice(0, 60).forEach((o) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "combo-item";
+            const mainSpan = document.createElement("strong");
+            mainSpan.textContent = o.nama;
+            const subSpan = document.createElement("span");
+            subSpan.className = "officer-item-sub";
+            subSpan.textContent = [o.pahlawan, o.provinsi].filter(Boolean).join(" • ");
+            btn.append(mainSpan, subSpan);
+            btn.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              applySelectedOfficer(o);
+            });
+            frag.appendChild(btn);
+          });
+          els.officerSearchList.appendChild(frag);
+        }
+        els.officerSearchList.hidden = false;
+      };
+
+      const applySelectedOfficer = (o) => {
+        state.petugas = o.nama;
+        // Match province case-insensitively to official PROVINCES list
+        const matchedProv = PROVINCES.find((p) => p.toLowerCase() === (o.provinsi || "").toLowerCase());
+        if (matchedProv) state.provinsi = matchedProv;
+        // Match hero case-insensitively to official 235 PAHLAWAN_LIST
+        const matchedHero = PAHLAWAN_LIST.find((h) => h.toLowerCase() === (o.pahlawan || "").toLowerCase());
+        if (matchedHero) state.pahlawan = matchedHero;
+
+        els.officerSearch.value = o.nama;
+        els.btnClearOfficerSearch.hidden = false;
+        els.officerSearchList.hidden = true;
+        els.officerLookupStatus.textContent = "✓ Data ditemukan! Provinsi & Pahlawan Nasional sudah terisi otomatis.";
+        els.officerLookupStatus.className = "combo-status selected";
+
+        saveMetadata();
+        syncInputsFromState();
+        renderPreview();
+      };
+
+      els.officerSearch.addEventListener("focus", () => renderOfficerDropdown(els.officerSearch.value));
+      els.officerSearch.addEventListener("input", () => {
+        els.btnClearOfficerSearch.hidden = !els.officerSearch.value;
+        renderOfficerDropdown(els.officerSearch.value);
       });
+      els.officerSearch.addEventListener("blur", () => {
+        setTimeout(() => { els.officerSearchList.hidden = true; }, 120);
+      });
+      els.btnClearOfficerSearch.addEventListener("click", () => {
+        els.officerSearch.value = "";
+        els.btnClearOfficerSearch.hidden = true;
+        els.officerLookupStatus.textContent = "";
+        els.officerLookupStatus.className = "combo-status";
+        els.officerSearch.focus();
+      });
+
+      // Single Big Gallery Upload Button
       els.btnGalleryUpload.addEventListener("click", () => {
         if (state.photos.length >= MAX_PHOTOS) return;
         els.photoInput.click();
-      });
-
-      els.cameraInput.addEventListener("change", async (e) => {
-        const files = Array.from(e.target.files || []);
-        if (files.length) await addPhotoFiles(files);
-        e.target.value = "";
       });
 
       els.photoInput.addEventListener("change", async (e) => {
@@ -2004,12 +2129,11 @@
       els.btnClearPhotos.hidden = count === 0;
 
       const atMax = count >= MAX_PHOTOS;
-      els.btnCameraUpload.disabled = atMax;
       els.btnGalleryUpload.disabled = atMax;
 
       if (count === 0) {
         els.photoStatusBox.className = "photo-status-box warn";
-        els.photoStatusBox.textContent = "Belum ada foto. Tekan tombol hijau (Kamera) atau biru (Galeri) di atas untuk menambahkan minimal 2 foto.";
+        els.photoStatusBox.textContent = "Belum ada foto. Tekan tombol biru di atas untuk memilih minimal 2 foto dari galeri HP.";
       } else if (count < MIN_PHOTOS) {
         els.photoStatusBox.className = "photo-status-box warn";
         els.photoStatusBox.textContent = `Baru ${count} foto. Tambahkan minimal ${MIN_PHOTOS - count} foto lagi agar laporan bisa direkam.`;
