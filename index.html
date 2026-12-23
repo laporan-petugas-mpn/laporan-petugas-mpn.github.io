@@ -527,6 +527,59 @@
       box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
     }
 
+    .photo-caption-input.input-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    .geotag-notice {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: #9a3412;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .geotag-notice strong {
+      display: block;
+      font-size: 14.5px;
+      margin-bottom: 3px;
+      color: #7c2d12;
+    }
+
+    .geotag-check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 13px 14px;
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    .geotag-check-box.check-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .geotag-check-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: #15803d;
+      cursor: pointer;
+    }
+
     .photo-card-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1088,7 +1141,7 @@
         </div>
         <div>
           <h1>Laporan Petugas Makam Pahlawan Nasional</h1>
-          <p>Isi data, unggah 2–12 foto dokumentasi, lalu klik Rekam Laporan.</p>
+          <p>Isi data, unggah 4–12 foto ber-Geotag/Timestamp beserta deskripsinya, lalu klik Rekam Laporan.</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -1194,10 +1247,16 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>2. Foto Dokumentasi (2–12 Foto)</h2>
-            <p class="subtext">Tekan tombol biru di bawah untuk memilih 2 sampai 12 foto dari galeri HP Anda.</p>
+            <h2>2. Foto Dokumentasi (4–12 Foto)</h2>
+            <p class="subtext">Tekan tombol biru di bawah untuk memilih minimal 4 sampai 12 foto dari galeri HP Anda.</p>
           </div>
-          <span id="photoCounter" class="counter-pill warn">0 / 12 (min. 2)</span>
+          <span id="photoCounter" class="counter-pill warn">0 / 12 (min. 4)</span>
+        </div>
+
+        <!-- Syarat Wajib Geotag / Timestamp -->
+        <div class="geotag-notice">
+          <strong>📍 SYARAT WAJIB FOTO DOKUMENTASI:</strong>
+          Semua foto yang diunggah <strong>WAJIB menampilkan Timestamp / Geotag (Tanggal, Jam, dan Lokasi)</strong> — misalnya menggunakan aplikasi <em>Timestamp Camera</em> atau <em>GPS Map Camera</em>.
         </div>
 
         <!-- Single Big Senior-Friendly Gallery Upload Button -->
@@ -1210,7 +1269,7 @@
         </div>
 
         <div id="photoStatusBox" class="photo-status-box warn">
-          Belum ada foto. Tekan tombol biru di atas untuk memilih minimal 2 foto dari galeri HP.
+          Belum ada foto. Tekan tombol biru di atas untuk memilih minimal 4 foto ber-Timestamp/Geotag dari galeri HP.
         </div>
 
         <div class="photo-toolbar">
@@ -1223,8 +1282,12 @@
         <div id="photoList" class="photo-list"></div>
       </div>
 
-      <!-- Big Bottom Submit CTA + Optional Mobile Preview Toggle -->
+      <!-- Big Bottom Submit CTA + Geotag Confirmation + Optional Mobile Preview Toggle -->
       <div class="submit-cta-wrap">
+        <label id="geotagCheckBox" class="geotag-check-box" for="geotagConfirm">
+          <input type="checkbox" id="geotagConfirm" />
+          <span>Saya pastikan seluruh foto sudah menampilkan <strong>Timestamp / Geotag (Tanggal, Jam &amp; Lokasi)</strong> dan deskripsi kegiatan sudah lengkap.</span>
+        </label>
         <button type="button" id="btnSendDriveMobile" class="btn btn-primary btn-submit-big">
           ✓ REKAM LAPORAN SEKARANG
         </button>
@@ -1526,7 +1589,7 @@
     ];
 
     const STORAGE_KEY = "laporan_mpn_state_v2";
-    const MIN_PHOTOS = 2;
+    const MIN_PHOTOS = 4;
     const MAX_PHOTOS = 12;
     const PHOTOS_PER_PAGE = 4;
     const MAX_IMAGE_DIM = 1200;
@@ -1566,6 +1629,8 @@
       photoStatusBox: document.getElementById("photoStatusBox"),
       photoList: document.getElementById("photoList"),
       photoCounter: document.getElementById("photoCounter"),
+      geotagConfirm: document.getElementById("geotagConfirm"),
+      geotagCheckBox: document.getElementById("geotagCheckBox"),
       pageCountBadge: document.getElementById("pageCountBadge"),
       previewPanel: document.getElementById("previewPanel"),
       btnTogglePreview: document.getElementById("btnTogglePreview"),
@@ -1593,9 +1658,9 @@
     function getPhotoLabel(photo, idx) {
       const note = photo && typeof photo.customLabel === "string" ? photo.customLabel.trim() : "";
       if (note) {
-        return `Foto ${idx + 1} - ${note}`;
+        return `${idx + 1}. ${note}`;
       }
-      return `Foto ${idx + 1}`;
+      return `Deskripsi ${idx + 1}`;
     }
 
     function init() {
@@ -1725,6 +1790,8 @@
         els.officerLookupStatus.textContent = "";
         els.officerLookupStatus.className = "combo-status";
       }
+      if (els.geotagConfirm) els.geotagConfirm.checked = false;
+      if (els.geotagCheckBox) els.geotagCheckBox.classList.remove("check-error");
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1995,6 +2062,14 @@
         showToast("Formulir dikosongkan.");
       });
 
+      if (els.geotagConfirm) {
+        els.geotagConfirm.addEventListener("change", () => {
+          if (els.geotagConfirm.checked && els.geotagCheckBox) {
+            els.geotagCheckBox.classList.remove("check-error");
+          }
+        });
+      }
+
       els.btnSendDrive.addEventListener("click", sendToGoogleDrive);
       els.btnSendDriveMobile.addEventListener("click", sendToGoogleDrive);
       els.btnRecheckStatus.addEventListener("click", () => checkSystemStatus(true));
@@ -2133,19 +2208,19 @@
 
       if (count === 0) {
         els.photoStatusBox.className = "photo-status-box warn";
-        els.photoStatusBox.textContent = "Belum ada foto. Tekan tombol biru di atas untuk memilih minimal 2 foto dari galeri HP.";
+        els.photoStatusBox.textContent = `Belum ada foto. Tekan tombol biru di atas untuk memilih minimal ${MIN_PHOTOS} foto ber-Timestamp/Geotag dari galeri HP.`;
       } else if (count < MIN_PHOTOS) {
         els.photoStatusBox.className = "photo-status-box warn";
         els.photoStatusBox.textContent = `Baru ${count} foto. Tambahkan minimal ${MIN_PHOTOS - count} foto lagi agar laporan bisa direkam.`;
       } else if (atMax) {
         els.photoStatusBox.className = "photo-status-box ok";
-        els.photoStatusBox.textContent = `✓ Sudah ${count} foto (batas maksimal). Silakan isi keterangan lalu tekan tombol merah "REKAM LAPORAN SEKARANG".`;
+        els.photoStatusBox.textContent = `✓ Sudah ${count} foto (batas maksimal). Lengkapi semua deskripsi foto lalu tekan tombol merah "REKAM LAPORAN SEKARANG".`;
       } else {
         els.photoStatusBox.className = "photo-status-box ok";
-        els.photoStatusBox.textContent = `✓ Sudah ${count} foto — siap direkam! (Masih boleh tambah ${MAX_PHOTOS - count} foto lagi).`;
+        els.photoStatusBox.textContent = `✓ Sudah ${count} foto — siap direkam! Pastikan deskripsi tiap foto sudah diisi (masih boleh tambah ${MAX_PHOTOS - count} foto lagi).`;
       }
 
-      const effectiveCount = Math.max(count, 2);
+      const effectiveCount = Math.max(count, MIN_PHOTOS);
       const totalPages = Math.ceil(effectiveCount / PHOTOS_PER_PAGE);
       els.pageCountBadge.textContent = `${totalPages} Halaman`;
     }
@@ -2162,7 +2237,7 @@
         const card = document.createElement("div");
         card.className = "photo-card";
 
-        // Clear Foto number header
+        // Clear Deskripsi number header
         const badge = document.createElement("div");
         badge.className = "photo-card-badge";
         badge.textContent = `Foto ${idx + 1}`;
@@ -2177,14 +2252,14 @@
         thumb.appendChild(img);
         card.appendChild(thumb);
 
-        // Clear framed caption input below photo
+        // Clear framed caption input below photo (WAJIB DIISI)
         const captionBox = document.createElement("div");
         captionBox.className = "photo-caption-box";
 
         const captionLabel = document.createElement("label");
         const inputId = `caption-photo-${photo.id}`;
         captionLabel.htmlFor = inputId;
-        captionLabel.textContent = `Keterangan Foto ${idx + 1} (sedang apa?):`;
+        captionLabel.textContent = `Deskripsi Foto ${idx + 1} (wajib diisi):`;
 
         const captionInput = document.createElement("input");
         captionInput.type = "text";
@@ -2194,6 +2269,9 @@
         captionInput.placeholder = "Contoh: Sedang membersihkan area makam";
         captionInput.addEventListener("input", () => {
           photo.customLabel = captionInput.value;
+          if (captionInput.value.trim()) {
+            captionInput.classList.remove("input-error");
+          }
           renderPreview();
         });
 
@@ -2235,7 +2313,7 @@
     }
 
     function getPreviewPagesData() {
-      // Jika belum ada foto, tampilkan contoh 2 kotak placeholder agar struktur laporan terlihat
+      // Jika belum ada foto, tampilkan contoh 4 kotak placeholder agar struktur 1 halaman A4 terlihat
       const list = state.photos.length > 0
         ? state.photos.map((p, i) => ({
             label: getPhotoLabel(p, i),
@@ -2244,8 +2322,10 @@
             height: p.height,
           }))
         : [
-            { label: "Foto 1", dataUrl: null },
-            { label: "Foto 2", dataUrl: null },
+            { label: "Deskripsi 1", dataUrl: null },
+            { label: "Deskripsi 2", dataUrl: null },
+            { label: "Deskripsi 3", dataUrl: null },
+            { label: "Deskripsi 4", dataUrl: null },
           ];
 
       const pages = [];
@@ -2604,7 +2684,39 @@
 
     async function generatePdf() {
       if (state.photos.length < MIN_PHOTOS) {
-        showToast(`Unggah minimal ${MIN_PHOTOS} foto dokumentasi terlebih dahulu.`);
+        showToast(`Gagal merekam! Unggah minimal ${MIN_PHOTOS} foto dokumentasi terlebih dahulu.`, 4500);
+        els.btnGalleryUpload.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      // Wajib lengkapi deskripsi untuk setiap foto
+      const missingIndices = [];
+      state.photos.forEach((p, idx) => {
+        const inputEl = document.getElementById(`caption-photo-${p.id}`);
+        const isEmpty = !p.customLabel || !p.customLabel.trim();
+        if (inputEl) inputEl.classList.toggle("input-error", isEmpty);
+        if (isEmpty) missingIndices.push(idx);
+      });
+
+      if (missingIndices.length > 0) {
+        const firstMissingIdx = missingIndices[0];
+        const firstPhoto = state.photos[firstMissingIdx];
+        const firstInput = document.getElementById(`caption-photo-${firstPhoto.id}`);
+        if (firstInput) {
+          firstInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstInput.focus();
+        }
+        const nomorList = missingIndices.map((i) => `Foto ${i + 1}`).join(", ");
+        showToast(`Gagal merekam! Lengkapi deskripsi pada ${nomorList} terlebih dahulu.`, 5000);
+        return;
+      }
+
+      if (els.geotagConfirm && !els.geotagConfirm.checked) {
+        if (els.geotagCheckBox) {
+          els.geotagCheckBox.classList.add("check-error");
+          els.geotagCheckBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        showToast("Gagal merekam! Centang konfirmasi foto ber-Timestamp / Geotag terlebih dahulu.", 5000);
         return;
       }
 
@@ -2692,7 +2804,39 @@
         return;
       }
       if (state.photos.length < MIN_PHOTOS) {
-        showToast(`Unggah minimal ${MIN_PHOTOS} foto dokumentasi terlebih dahulu.`);
+        showToast(`Gagal merekam! Unggah minimal ${MIN_PHOTOS} foto dokumentasi terlebih dahulu.`, 4500);
+        els.btnGalleryUpload.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      // Wajib lengkapi deskripsi untuk setiap foto
+      const missingIndices = [];
+      state.photos.forEach((p, idx) => {
+        const inputEl = document.getElementById(`caption-photo-${p.id}`);
+        const isEmpty = !p.customLabel || !p.customLabel.trim();
+        if (inputEl) inputEl.classList.toggle("input-error", isEmpty);
+        if (isEmpty) missingIndices.push(idx);
+      });
+
+      if (missingIndices.length > 0) {
+        const firstMissingIdx = missingIndices[0];
+        const firstPhoto = state.photos[firstMissingIdx];
+        const firstInput = document.getElementById(`caption-photo-${firstPhoto.id}`);
+        if (firstInput) {
+          firstInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstInput.focus();
+        }
+        const nomorList = missingIndices.map((i) => `Foto ${i + 1}`).join(", ");
+        showToast(`Gagal merekam! Lengkapi deskripsi pada ${nomorList} terlebih dahulu.`, 5000);
+        return;
+      }
+
+      if (els.geotagConfirm && !els.geotagConfirm.checked) {
+        if (els.geotagCheckBox) {
+          els.geotagCheckBox.classList.add("check-error");
+          els.geotagCheckBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        showToast("Gagal merekam! Centang konfirmasi foto ber-Timestamp / Geotag terlebih dahulu.", 5000);
         return;
       }
       if (!window.jspdf || !window.jspdf.jsPDF) {
